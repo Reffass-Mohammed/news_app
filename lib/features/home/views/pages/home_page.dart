@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:news_app/core/utils/routes/app_routes.dart';
+import 'package:news_app/core/views/widgets/app_bar_button.dart';
+import 'package:news_app/core/views/widgets/app_drawer.dart';
 import 'package:news_app/features/home/home_cubit/home_cubit.dart';
 import 'package:news_app/features/home/views/widgets/custom_carousel_slider.dart';
 import 'package:news_app/features/home/views/widgets/recommendations_list_widget.dart';
@@ -13,6 +16,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -26,7 +30,33 @@ class _HomePageState extends State<HomePage> {
         builder: (context) {
           final homeCubit = BlocProvider.of<HomeCubit>(context);
           return Scaffold(
-            appBar: AppBar(title: const Text('News App')),
+            key: _scaffoldKey,
+            appBar: AppBar(
+              leading: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: AppBarButton(
+                  onTap: () {
+                    _scaffoldKey.currentState?.openDrawer();
+                  },
+                  icon: Icons.menu,
+                ),
+              ),
+              actions: [
+                AppBarButton(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.search),
+                  icon: Icons.search,
+                  hasPaddingBetween: true,
+                ),
+                const SizedBox(width: 8.0),
+                AppBarButton(
+                  onTap: () {},
+                  icon: Icons.notifications_none_rounded,
+                  hasPaddingBetween: true,
+                ),
+                const SizedBox(width: 12.0),
+              ],
+            ),
+            drawer: const AppDrawer(),
             body: SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),

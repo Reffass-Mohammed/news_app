@@ -5,7 +5,7 @@ import 'package:news_app/core/utils/routes/app_routes.dart';
  import 'package:news_app/core/utils/theme/app_theme.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp( const MyApp());
 }
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

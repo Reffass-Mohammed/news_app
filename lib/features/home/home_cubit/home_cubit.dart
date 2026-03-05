@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:news_app/features/home/models/top_headlines_api_response.dart';
+import 'package:news_app/core/models/news_api_response.dart';
 import 'package:news_app/features/home/models/top_headlines_body.dart';
 import 'package:news_app/features/home/services/home_services.dart';
 
@@ -12,7 +12,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> getTopHeadlines() async {
     emit(TopHeadlinesLoading());
     try {
-      final body = TopHeadlinesBody(category: 'business',page: 1,pageSize: 6);
+      final body = const TopHeadlinesBody(category: 'business',page: 1,pageSize: 6);
       final result= await homeServices.getTopHeadlines(body);
       emit(TopHeadlinesLoaded(result.articles));
     } catch (e) {
@@ -22,7 +22,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> getRecommendationItems() async {
     emit(RecommendedNewsLoading());
     try {
-      final body = TopHeadlinesBody(page: 1,pageSize: 15);
+      final body = const TopHeadlinesBody(page: 1,pageSize: 15);
       final result= await homeServices.getTopHeadlines(body);
       emit(RecommendedNewsLoaded(result.articles));
     } catch (e) {
