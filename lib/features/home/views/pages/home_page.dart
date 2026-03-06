@@ -45,13 +45,13 @@ class _HomePageState extends State<HomePage> {
                 AppBarButton(
                   onTap: () => Navigator.pushNamed(context, AppRoutes.search),
                   icon: Icons.search,
-                  hasPaddingBetween: true,
+                  padding: 8.0,
                 ),
                 const SizedBox(width: 8.0),
                 AppBarButton(
                   onTap: () {},
                   icon: Icons.notifications_none_rounded,
-                  hasPaddingBetween: true,
+                  padding: 8.0,
                 ),
                 const SizedBox(width: 12.0),
               ],

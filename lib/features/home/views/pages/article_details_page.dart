@@ -1,8 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:news_app/core/cubit/favorite_actions/favorite_actions_cubit.dart';
+import 'package:news_app/core/models/article_model.dart';
 import 'package:news_app/core/utils/theme/app_colors.dart';
 import 'package:news_app/core/views/widgets/app_bar_button.dart';
-import 'package:news_app/core/models/news_api_response.dart';
 
 class ArticleDetailsPage extends StatelessWidget {
   const ArticleDetailsPage({super.key, required this.article});
@@ -10,6 +12,7 @@ class ArticleDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favoriteCubit = BlocProvider.of<FavoriteActionsCubit>(context);
     final size = MediaQuery.of(context).size;
     final publishedDate = article.publishedAt != null
         ? DateTime.now().difference(article.publishedAt!).inDays > 7
@@ -53,22 +56,32 @@ class ArticleDetailsPage extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     AppBarButton(
-                      hasPaddingBetween: true,
+                      padding: 8.0,
                       icon: Icons.arrow_back,
                       onTap: () => Navigator.pop(context),
                     ),
                     const Spacer(),
-                    AppBarButton(
-                      hasPaddingBetween: true,
-                      icon: Icons.bookmark_border,
-                      onTap: () {},
+                    BlocBuilder<FavoriteActionsCubit, FavoriteActionsState>(
+                      bloc: favoriteCubit,
+                      buildWhen: (previous, current) =>
+                          current is FavoriteUpdated ||
+                          current is FavoriteError,
+                      builder: (context, state) {
+                        final isAddedToFavorites = favoriteCubit.isFavorite(
+                          article,
+                        );
+                        return AppBarButton(
+                          onTap: () async =>
+                              await favoriteCubit.setFavorite(article),
+                          icon: isAddedToFavorites
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          padding: 4.0,
+                        );
+                      },
                     ),
                     const SizedBox(width: 8.0),
-                    AppBarButton(
-                      hasPaddingBetween: true,
-                      icon: Icons.share,
-                      onTap: () {},
-                    ),
+                    AppBarButton(padding: 8.0, icon: Icons.share, onTap: () {}),
                     const SizedBox(width: 8.0),
                   ],
                 ),

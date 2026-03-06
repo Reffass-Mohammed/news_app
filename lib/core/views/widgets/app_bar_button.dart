@@ -6,11 +6,11 @@ class AppBarButton extends StatelessWidget {
     super.key,
     required this.onTap,
     required this.icon,
-    this.hasPaddingBetween = false,
+    this.padding = 0.0,
   });
   final VoidCallback onTap;
   final IconData icon;
-  final bool hasPaddingBetween;
+  final double padding;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +22,7 @@ class AppBarButton extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: Padding(
-          padding: EdgeInsets.all(hasPaddingBetween ? 8.0 : 0.0),
+          padding: EdgeInsets.all(padding),
           child: Icon(icon, color: AppColors.black),
         ),
       ),
