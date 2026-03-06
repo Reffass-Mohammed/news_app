@@ -11,6 +11,7 @@ import 'package:news_app/features/home/home_cubit/home_cubit.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocalDatabaseServices.initHive();
+  await FavoriteActionsCubit().initializeFavorites();
   runApp(const MyApp());
 }
 

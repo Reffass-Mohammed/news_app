@@ -58,7 +58,9 @@ class ArticleWidgetItem extends StatelessWidget {
                 child: BlocBuilder<FavoriteActionsCubit, FavoriteActionsState>(
                   bloc: favoriteCubit,
                   buildWhen: (previous, current) =>
-                      current is FavoriteUpdated || current is FavoriteError,
+                      current is FavoriteAdded ||
+                      current is FavoriteRemoved ||
+                      current is FavoriteUpdated,
                   builder: (context, state) {
                     final isAddedToFavorites = favoriteCubit.isFavorite(
                       article,

@@ -1,77 +1,81 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:news_app/core/models/article_model.dart';
 import 'package:news_app/core/services/local_database_services.dart';
+
 import 'package:news_app/core/utils/app_constants.dart';
 
 part 'favorite_actions_state.dart';
 
 class FavoriteActionsCubit extends Cubit<FavoriteActionsState> {
-  FavoriteActionsCubit() : super(const FavoriteActionsInitial()) {
-    loadFavorites();
-  }
+  FavoriteActionsCubit._internal() : super(FavoriteActionsInitial());
 
+  static final FavoriteActionsCubit _instance =
+      FavoriteActionsCubit._internal();
+  factory FavoriteActionsCubit() => _instance;
   final localDatabaseHive = LocalDatabaseServices();
+  List<Article> _favorites = [];
 
-  Future<void> setFavorite(Article article) async {
-    emit(FavoriteLoading(state.favoriteIds));
-    try {
-      final favorites = _getFavorites();
-      final articleId = _articleId(article);
-
-      if (favorites.any((fav) => _articleId(fav) == articleId)) {
-        favorites.removeWhere((fav) => _articleId(fav) == articleId);
-        await localDatabaseHive.saveData<List<Article>>(
-          AppConstants.favoriteKey,
-          favorites,
-        );
-      } else {
-        favorites.add(article.copyWith(isFavorite: true));
-        await localDatabaseHive.saveData<List<Article>>(
-          AppConstants.favoriteKey,
-          favorites,
-        );
-      }
-
-      emit(FavoriteUpdated(_buildFavoriteIds(favorites)));
-    } catch (e) {
-      emit(FavoriteError(e.toString(), state.favoriteIds));
-    }
-  }
+  List<Article> get favorites => _favorites;
 
   Future<void> loadFavorites() async {
     try {
-      final favorites = _getFavorites();
-      emit(FavoriteUpdated(_buildFavoriteIds(favorites)));
+      emit(FavoriteLoading());
+      _favorites = await _getFavorites();
+      emit(FavoriteLoaded(_favorites));
     } catch (e) {
-      emit(FavoriteError(e.toString(), state.favoriteIds));
+      emit(FavoriteError(e.toString()));
     }
   }
+
+  Future<void> initializeFavorites() async {
+    await loadFavorites();
+  }
+
+  List<Article> getFavorites() => _favorites;
 
   bool isFavorite(Article article) {
-    return state.favoriteIds.contains(_articleId(article));
+    return _favorites.any((element) => element.title == article.title);
   }
 
-  List<Article> getFavorites() {
-    return _getFavorites();
-  }
-
-  List<Article> _getFavorites() {
+  Future<void> setFavorite(Article article) async {
+    emit(DoingFavorite(article.title ?? ''));
     try {
-      final favorites = localDatabaseHive.getData<List<Article>?>(
-        AppConstants.favoriteKey,
+      final isFound = _favorites.any(
+        (element) => element.title == article.title,
       );
-      return favorites ?? [];
+      if (isFound) {
+        final index = _favorites.indexWhere(
+          (element) => element.title == article.title,
+        );
+        _favorites.removeAt(index);
+        await localDatabaseHive.saveData<List<Article>>(
+          AppConstants.favoriteKey,
+          _favorites,
+        );
+        emit(FavoriteRemoved(article.title ?? '', _favorites));
+      } else {
+        _favorites.add(article);
+        await localDatabaseHive.saveData<List<Article>>(
+          AppConstants.favoriteKey,
+          _favorites,
+        );
+        emit(FavoriteAdded(article.title ?? '', _favorites));
+      }
+      emit(FavoriteUpdated(_favorites));
     } catch (e) {
-      emit(FavoriteError(e.toString(), state.favoriteIds));
-      return [];
+      emit(DoingFavoriteError(e.toString(), article.title ?? ''));
     }
   }
 
-  Set<String> _buildFavoriteIds(List<Article> favorites) {
-    return favorites.map(_articleId).where((id) => id.isNotEmpty).toSet();
-  }
+  Future<List<Article>> _getFavorites() async {
+    final favorites = await localDatabaseHive.getData<List<dynamic>?>(
+      AppConstants.favoriteKey,
+    );
 
-  String _articleId(Article article) {
-    return article.url ?? article.title ?? '';
+    if (favorites == null) {
+      return [];
+    }
+
+    return favorites.map((e) => e as Article).toList();
   }
 }

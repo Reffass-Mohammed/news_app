@@ -6,29 +6,22 @@ import 'package:news_app/core/models/news_api_response.dart';
 class LocalDatabaseServices {
   static Future<void> initHive() async {
     await Hive.initFlutter();
-    if (!Hive.isAdapterRegistered(1)) {
-      Hive.registerAdapter(SourceAdapter());
-    }
-    if (!Hive.isAdapterRegistered(0)) {
-      Hive.registerAdapter(ArticleAdapter());
-    }
-    if (!Hive.isBoxOpen(AppConstants.localDatabaseBox)) {
-      await Hive.openBox(AppConstants.localDatabaseBox);
-    }
+    Hive.registerAdapter(ArticleAdapter());
+    Hive.registerAdapter(SourceAdapter());
   }
 
   Future<void> saveData<T>(String key, T value) async {
-    final box = Hive.box(AppConstants.localDatabaseBox);
+    final box = await Hive.openBox(AppConstants.localDatabaseBox);
     await box.put(key, value);
   }
 
-  T getData<T>(String key) {
-    final box = Hive.box(AppConstants.localDatabaseBox);
+  Future<T?> getData<T>(String key) async {
+    final box = await Hive.openBox(AppConstants.localDatabaseBox);
     return box.get(key);
   }
 
   Future<void> deleteData(String key) async {
-    final box = Hive.box(AppConstants.localDatabaseBox);
+    final box = await Hive.openBox(AppConstants.localDatabaseBox);
     await box.delete(key);
   }
 }
